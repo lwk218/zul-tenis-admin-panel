@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Zul Landeros — Admin</title>
+  <style>
+    :root{
+      --bg:#ffe6f1;--pink:#ff4fa3;--pink2:#ff78b9;--muted:#666;
+      --shadow:0 14px 30px rgba(0,0,0,.10);--r:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;font-family:system-ui,Arial;
+      background:radial-gradient(1200px 600px at 20% 0%,#fff1f7 0%,var(--bg) 55%,#ffd9ea 100%);
+      padding:16px;color:#151515
+    }
+    .wrap{max-width:1150px;margin:0 auto}
+    .top{
+      background:rgba(255,255,255,.70);backdrop-filter:blur(8px);
+      border:1px solid rgba(255,255,255,.55);
+      border-radius:var(--r);box-shadow:var(--shadow);
+      padding:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap
+    }
+    .brand{display:flex;gap:10px;align-items:center}
+    .logo{
+      width:46px;height:46px;border-radius:14px;
+      background:linear-gradient(135deg,var(--pink),var(--pink2));
+      display:grid;place-items:center;color:#fff;font-weight:900
+    }
+    h1{margin:0;font-size:18px}
+    .muted{margin:0;color:var(--muted);font-size:13px}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    input,button,select{font:inherit}
+    .inp{
+      padding:11px 12px;border-radius:14px;border:1px solid rgba(0,0,0,.10);
+      background:rgba(255,255,255,.95);outline:none
+    }
+    .btn{
+      border:0;border-radius:14px;padding:11px 14px;font-weight:900;cursor:pointer;
+      background:linear-gradient(135deg,var(--pink),var(--pink2));color:#fff
+    }
+    .btn.lite{background:rgba(255,79,163,.15);color:#a01455;border:1px solid rgba(255,79,163,.25)}
+    .danger{background:#e53935;color:#fff;border:0;border-radius:14px;padding:10px 12px;font-weight:900;cursor:pointer}
+    .card{margin-top:12px;background:rgba(255,255,255,.88);border-radius:var(--r);box-shadow:var(--shadow);padding:14px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    label{display:grid;gap:6px;font-size:12px;color:#444}
+    .full{grid-column:1/-1}
+    .upload{border:2px dashed rgba(255,79,163,.35);border-radius:16px;padding:12px;background:rgba(255,79,163,.06)}
+    .thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+    .thumbs img{width:82px;height:82px;border-radius:14px;object-fit:cover;border:1px solid #eee}
+    .status{margin-top:10px;color:var(--muted);font-size:13px;min-height:18px}
+    .tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center}
+    .listTop{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-top:12px}
+    .info{color:var(--muted);font-size:13px}
+    .catalog{margin-top:10px;display:grid;gap:16px;grid-template-columns:repeat(4,1fr)}
+    .item{background:rgba(255,255,255,.88);border-radius:18px;box-shadow:var(--shadow);padding:14px;display:grid;gap:10px}
+    .thumb{
+      width:100%;height:220px;border-radius:16px;background:#fff;
+      display:flex;align-items:center;justify-content:center;overflow:hidden
+    }
+    .thumb img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+    .model{margin:0;font-size:16px;font-weight:900}
+    .pillRow{display:flex;gap:8px;flex-wrap:wrap}
+    .pill{display:inline-block;padding:6px 10px;font-size:12px;border-radius:999px;background:rgba(255,79,163,.12);color:#a01455;font-weight:800}
+    .sizes{margin:0;font-size:13px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap}
+    .tabs{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    .tab{padding:10px 12px;border-radius:14px;border:1px solid rgba(0,0,0,.10);background:rgba(255,255,255,.75);cursor:pointer;font-weight:900}
+    .tab.active{background:linear-gradient(135deg,var(--pink),var(--pink2));color:#fff;border:0}
+    .panel{display:none}
+    .panel.active{display:block}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{padding:10px;border-bottom:1px solid #eee;text-align:left}
+    @media (max-width:1100px){.catalog{grid-template-columns:repeat(3,1fr)}}
+    @media (max-width:800px){.catalog{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:420px){.catalog{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <div class="logo">ZL</div>
+      <div>
+        <h1>Admin — Zul Landeros</h1>
+        <p class="muted">Sube / edita / apaga modelos. Se refleja en el catálogo público.</p>
+      </div>
+    </div>
+    <div class="row">
+      <input id="email" class="inp" placeholder="email" />
+      <input id="pass" class="inp" type="password" placeholder="password" />
+      <button id="login" class="btn">Entrar</button>
+      <button id="logout" class="btn lite">Salir</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="productos">Productos</div>
+    <div class="tab" data-tab="stats">Stats</div>
+  </div>
+
+  <!-- PANEL PRODUCTOS -->
+  <div class="panel card active" id="panel-productos">
+    <h2 style="margin:0 0 10px">Subir / Editar modelo</h2>
+
+    <div class="upload">
+      <div class="muted"><b>Fotos:</b> selecciona 1+ (en edición: puedes “reemplazar” o “agregar”).</div>
+      <input id="photos" type="file" accept="image/*" multiple class="inp" style="margin-top:10px" />
+      <div id="thumbs" class="thumbs"></div>
+      <div class="tools">
+        <label class="muted" style="display:flex;gap:8px;align-items:center">
+          <input id="replacePhotos" type="checkbox" checked />
+          Reemplazar fotos al editar
+        </label>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top:12px">
+      <label>Marca (elige o escribe)
+        <input id="brand" class="inp" list="brandList" placeholder="Nike" />
+        <datalist id="brandList"></datalist>
+      </label>
+      <label>Modelo
+        <input id="model" class="inp" placeholder="Air Max 90" />
+      </label>
+
+      <label>Color (para búsqueda)
+        <input id="color" class="inp" placeholder="Negro / Blanco / Dama / etc" />
+      </label>
+
+      <label class="full">Tallas (ej: 22.5-29 ó 22-25, 28)
+        <input id="sizes" class="inp" placeholder="22.5-29" />
+      </label>
+    </div>
+
+    <div class="tools">
+      <button id="save" class="btn">Guardar</button>
+      <button id="duplicate" class="btn lite">Duplicar</button>
+      <button id="clear" class="btn lite">Limpiar</button>
+      <button id="refresh" class="btn lite">Recargar lista</button>
+
+      <label class="muted" style="display:flex;gap:8px;align-items:center;margin-left:auto">
+        <input id="active" type="checkbox" checked /> Activo
+      </label>
+    </div>
+
+    <div id="status" class="status"></div>
+
+    <div class="listTop">
+      <div class="row">
+        <input id="search" class="inp" placeholder="Buscar (marca/modelo/color)..." style="min-width:260px" />
+        <select id="sort" class="inp">
+          <option value="model_asc">A–Z (modelo)</option>
+          <option value="model_desc">Z–A (modelo)</option>
+          <option value="newest">Más nuevos</option>
+          <option value="updated">Última edición</option>
+        </select>
+      </div>
+      <div id="info" class="info"></div>
+    </div>
+
+    <div id="catalog" class="catalog"></div>
+  </div>
+
+  <!-- PANEL STATS -->
+  <div class="panel card" id="panel-stats">
+    <h2 style="margin:0 0 10px">Stats (vistas / WhatsApp)</h2>
+    <p class="muted">Se llena cuando el catálogo público manda eventos.</p>
+    <div class="tools">
+      <button id="statsReload" class="btn">Actualizar stats</button>
+    </div>
+
+    <h3>Top vistos</h3>
+    <div class="card" style="box-shadow:none">
+      <table>
+        <thead><tr><th>Modelo</th><th>Marca</th><th>Vistas</th></tr></thead>
+        <tbody id="topViews"></tbody>
+      </table>
+    </div>
+
+    <h3>Top clics WhatsApp</h3>
+    <div class="card" style="box-shadow:none">
+      <table>
+        <thead><tr><th>Modelo</th><th>Marca</th><th>Clics</th></tr></thead>
+        <tbody id="topWA"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+  // ✅ Tus llaves (correctas)
+  const SUPABASE_URL = "https://gkltrdqvourahdcwbdwy.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdrbHRyZHF2b3VyYWhkY3diZHd5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk3MzIwMzAsImV4cCI6MjA4NTMwODAzMH0.jzNMm3ehv3GOEliqN4-KBsT-LK1Xbq0asth_6UJqSE4";
+
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const $ = (id)=>document.getElementById(id);
+  const status = (t)=>$("status").textContent = t || "";
+
+  // Tabs
+  document.querySelectorAll(".tab").forEach(t=>{
+    t.addEventListener("click", ()=>{
+      document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+      t.classList.add("active");
+      const key = t.dataset.tab;
+      document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+      document.getElementById("panel-"+key).classList.add("active");
+    });
+  });
+
+  let files = [];
+  let editingId = null;
+  let editingImages = [];
+  let currentRows = [];
+  let sessionUserEmail = "";
+
+  $("photos").addEventListener("change", ()=>{
+    files = [...$("photos").files];
+    refreshThumbs();
+  });
+
+  function refreshThumbs(){
+    $("thumbs").innerHTML = "";
+    const show = (url)=>{
+      const img = document.createElement("img");
+      img.src = url;
+      $("thumbs").appendChild(img);
+    };
+    // actuales (si editando)
+    (editingImages||[]).forEach(show);
+    // nuevas
+    files.forEach(f=>show(URL.createObjectURL(f)));
+  }
+
+  $("login").addEventListener("click", async ()=>{
+    status("Iniciando sesión…");
+    const email = $("email").value.trim();
+    const pass = $("pass").value;
+    const { error, data } = await supabase.auth.signInWithPassword({ email, password: pass });
+    if(error) return status("❌ " + error.message);
+    sessionUserEmail = data.user?.email || "";
+    status("✅ Sesión iniciada.");
+    await load();
+  });
+
+  $("logout").addEventListener("click", async ()=>{
+    await supabase.auth.signOut();
+    sessionUserEmail = "";
+    status("Sesión cerrada.");
+  });
+
+  $("clear").addEventListener("click", ()=>{
+    editingId = null;
+    editingImages = [];
+    $("brand").value = "";
+    $("model").value = "";
+    $("color").value = "";
+    $("sizes").value = "";
+    $("active").checked = true;
+    $("photos").value = "";
+    $("replacePhotos").checked = true;
+    files = [];
+    refreshThumbs();
+    status("");
+  });
+
+  $("refresh").addEventListener("click", load);
+  $("search").addEventListener("input", render);
+  $("sort").addEventListener("change", render);
+
+  $("duplicate").addEventListener("click", ()=>{
+    if(!editingId) return status("Selecciona 'Editar' en un modelo para duplicarlo.");
+    // Deja los campos, pero quita el id => guardará como nuevo
+    editingId = null;
+    status("Duplicando: ajusta lo que quieras y guarda (puedes usar mismas fotos o subir nuevas).");
+  });
+
+  async function uploadImage(file){
+    const ext = file.name.split(".").pop() || "jpg";
+    const path = `products/${Date.now()}_${Math.random().toString(16).slice(2)}.${ext}`;
+    const { error } = await supabase.storage.from("products").upload(path, file, { upsert:false });
+    if(error) throw error;
+    const { data } = supabase.storage.from("products").getPublicUrl(path);
+    return data.publicUrl;
+  }
+
+  $("save").addEventListener("click", async ()=>{
+    try{
+      status("Validando…");
+      const brand = $("brand").value.trim();
+      const model = $("model").value.trim();
+      const color = $("color").value.trim();
+      const sizes = $("sizes").value.trim();
+      const active = $("active").checked;
+
+      if(!brand || !model || !sizes) return status("❌ Falta marca/modelo/tallas.");
+
+      // subir fotos nuevas si hay
+      let newUrls = [];
+      if(files.length){
+        status("Subiendo fotos…");
+        for(const f of files) newUrls.push(await uploadImage(f));
+      }
+
+      const replace = $("replacePhotos").checked;
+
+      if(editingId){
+        status("Guardando edición…");
+        const patch = { brand, model, color, sizes, active, updated_by: sessionUserEmail || "" };
+        if(files.length){
+          patch.images = replace ? newUrls : [...(editingImages||[]), ...newUrls];
+        }
+        const { error } = await supabase.from("products").update(patch).eq("id", editingId);
+        if(error) throw error;
+        status("✅ Editado.");
+      }else{
+        // nuevo: necesita 1 foto mínimo entre actuales/nuevas
+        const imgs = files.length ? newUrls : (editingImages||[]);
+        if(!imgs.length) return status("❌ Para producto nuevo, sube al menos 1 foto.");
+
+        status("Guardando nuevo…");
+        const { error } = await supabase.from("products").insert([{
+          brand, model, color, sizes, images: imgs, active,
+          created_by: sessionUserEmail || "",
+          updated_by: sessionUserEmail || ""
+        }]);
+        if(error) throw error;
+        status("✅ Guardado.");
+      }
+
+      $("clear").click();
+      await load();
+    }catch(e){
+      status("❌ " + (e.message || e));
+    }
+  });
+
+  async function load(){
+    status("Cargando lista…");
+
+    const { data, error } = await supabase
+      .from("products")
+      .select("*");
+
+    if(error){ status("❌ " + error.message); return; }
+
+    currentRows = data || [];
+
+    // marcas para autocompletar
+    const brands = [...new Set(currentRows.map(r=>String(r.brand||"").trim()).filter(Boolean))]
+      .sort((a,b)=>a.localeCompare(b,"es",{sensitivity:"base"}));
+    $("brandList").innerHTML = brands.map(b=>`<option value="${escapeHtml(b)}"></option>`).join("");
+
+    status("");
+    render();
+  }
+
+  function norm(s){
+    return (s||"").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+  }
+  function escapeHtml(s){
+    return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+  }
+
+  function sortRows(rows){
+    const mode = $("sort").value;
+    const copy = [...rows];
+    if(mode==="model_asc"){
+      copy.sort((a,b)=> String(a.model||"").localeCompare(String(b.model||""),"es",{sensitivity:"base"}));
+    }else if(mode==="model_desc"){
+      copy.sort((a,b)=> String(b.model||"").localeCompare(String(a.model||""),"es",{sensitivity:"base"}));
+    }else if(mode==="newest"){
+      copy.sort((a,b)=> new Date(b.created_at||0) - new Date(a.created_at||0));
+    }else if(mode==="updated"){
+      copy.sort((a,b)=> new Date(b.updated_at||0) - new Date(a.updated_at||0));
+    }
+    return copy;
+  }
+
+  function render(){
+    const q = norm($("search").value);
+    let rows = currentRows.filter(r => {
+      if(!q) return true;
+      return norm((r.brand||"")+" "+(r.model||"")+" "+(r.color||"")+" "+(r.sizes||"")).includes(q);
+    });
+    rows = sortRows(rows);
+
+    $("info").textContent = `Mostrando ${rows.length} modelos`;
+    const root = $("catalog");
+    root.innerHTML = "";
+
+    for(const r of rows){
+      const imgUrl = (r.images && r.images[0]) ? r.images[0] : "";
+      const created = r.created_at ? new Date(r.created_at).toLocaleString() : "-";
+      const updated = r.updated_at ? new Date(r.updated_at).toLocaleString() : "-";
+
+      const card = document.createElement("div");
+      card.className = "item";
+      card.innerHTML = `
+        <div class="thumb">${imgUrl ? `<img src="${imgUrl}" alt="">` : `<div style="font-size:34px;color:#ff4fa3;font-weight:900">👟</div>`}</div>
+        <h3 class="model">${escapeHtml(r.model || "")}</h3>
+        <div class="pillRow">
+          <span class="pill">${escapeHtml(r.brand || "")}</span>
+          ${r.color ? `<span class="pill">${escapeHtml(r.color)}</span>` : ""}
+          <span class="pill">${r.active ? "Activo" : "Oculto"}</span>
+        </div>
+        <p class="sizes"><b>Tallas:</b> ${escapeHtml(r.sizes || "")}</p>
+        <div class="muted">Creado: ${escapeHtml(created)} • Editado: ${escapeHtml(updated)}</div>
+        <div class="muted">Por: ${escapeHtml(r.updated_by||r.created_by||"")}</div>
+        <div class="actions">
+          <button class="btn lite" data-act="edit">Editar</button>
+          <button class="danger" data-act="del">Borrar</button>
+        </div>
+      `;
+
+      card.querySelector('[data-act="edit"]').addEventListener("click", ()=>{
+        editingId = r.id;
+        editingImages = r.images || [];
+        $("brand").value = r.brand || "";
+        $("model").value = r.model || "";
+        $("color").value = r.color || "";
+        $("sizes").value = r.sizes || "";
+        $("active").checked = !!r.active;
+
+        $("photos").value = "";
+        files = [];
+        refreshThumbs();
+
+        window.scrollTo({top:0, behavior:"smooth"});
+        status("Editando: si subes fotos nuevas, puedes reemplazar o agregar.");
+      });
+
+      card.querySelector('[data-act="del"]').addEventListener("click", async ()=>{
+        if(!confirm("¿Borrar este modelo?")) return;
+        status("Borrando…");
+        const { error } = await supabase.from("products").delete().eq("id", r.id);
+        if(error){ status("❌ " + error.message); return; }
+        status("✅ Borrado.");
+        await load();
+      });
+
+      root.appendChild(card);
+    }
+  }
+
+  // STATS
+  $("statsReload").addEventListener("click", loadStats);
+
+  async function loadStats(){
+    const { data, error } = await supabase
+      .from("events")
+      .select("type,product_id,brand,model");
+    if(error){
+      alert("Error cargando eventos: " + error.message);
+      return;
+    }
+
+    const count = (type)=>{
+      const map = new Map();
+      for(const e of data){
+        if(e.type !== type) continue;
+        const key = (e.product_id || "") + "|" + (e.brand||"") + "|" + (e.model||"");
+        map.set(key, (map.get(key)||0) + 1);
+      }
+      return [...map.entries()]
+        .map(([k,v])=>{
+          const [id,brand,model] = k.split("|");
+          return { id, brand, model, n: v };
+        })
+        .sort((a,b)=>b.n-a.n)
+        .slice(0,15);
+    };
+
+    const views = count("view");
+    const wa = count("wa_click");
+
+    $("topViews").innerHTML = views.length
+      ? views.map(r=>`<tr><td>${escapeHtml(r.model)}</td><td>${escapeHtml(r.brand)}</td><td>${r.n}</td></tr>`).join("")
+      : `<tr><td colspan="3">Aún no hay datos</td></tr>`;
+
+    $("topWA").innerHTML = wa.length
+      ? wa.map(r=>`<tr><td>${escapeHtml(r.model)}</td><td>${escapeHtml(r.brand)}</td><td>${r.n}</td></tr>`).join("")
+      : `<tr><td colspan="3">Aún no hay datos</td></tr>`;
+  }
+
+  // Auto-load si ya hay sesión
+  const { data: sess } = await supabase.auth.getSession();
+  if(sess?.session?.user?.email){
+    sessionUserEmail = sess.session.user.email;
+    await load();
+  }else{
+    status("Inicia sesión para usar el admin.");
+  }
+</script>
+</body>
+</html>
